@@ -2,7 +2,6 @@ import UIKit
 
 final class KeyboardViewController: UIInputViewController {
     private let keyboardView = KeyboardView()
-    private let speech = SpeechDictation()
     private let composerQueue = DispatchQueue(label: "simplekey.composer", qos: .userInteractive)
 
     private var heightConstraint: NSLayoutConstraint?
@@ -17,7 +16,6 @@ final class KeyboardViewController: UIInputViewController {
     private var composingLetters: [Character] = []
     private var candidates: [Candidate] = []
     private var generation = 0
-    private var voiceText = ""
     private var clipboardPanel: ClipboardPanel?
 
     private var isComposing: Bool {
@@ -58,27 +56,6 @@ final class KeyboardViewController: UIInputViewController {
         keyboardView.onDismiss = { [weak self] in self?.advanceToNextInputMode() }
         keyboardView.onLayout = { [weak self] in self?.toggleLayout() }
 
-        speech.onPartial = { [weak self] text in
-            guard let self = self else { return }
-            self.voiceText = text
-            self.render()
-        }
-        speech.onFinal = { [weak self] text in
-            guard let self = self else { return }
-            self.commitComposition()
-            self.textDocumentProxy.insertText(text)
-            self.voiceText = ""
-            self.render()
-        }
-        speech.onState = { [weak self] state in
-            guard let self = self else { return }
-            if case let .error(message) = state {
-                self.voiceText = ""
-                self.showMessage(message)
-            }
-            self.render()
-        }
-
         Haptics.prepare()
 
         DispatchQueue.global(qos: .userInitiated).async {
@@ -110,8 +87,8 @@ final class KeyboardViewController: UIInputViewController {
                                           shift: shift,
                                           candidates: candidates,
                                           composing: composingText,
-                                          listening: speech.isListening,
-                                          voiceText: voiceText,
+                                          listening: false,
+                                          voiceText: "",
                                           returnLabel: returnKeyLabel(),
                                           symbolPage: symbolPage))
         updateHeightIfNeeded()
@@ -434,19 +411,7 @@ final class KeyboardViewController: UIInputViewController {
     // MARK: - Voice
 
     private func toggleVoice() {
-        if speech.isListening {
-            speech.stop()
-            return
-        }
-
-        guard SpeechDictation.isAuthorized else {
-            showMessage("请先打开「简键」App，允许麦克风和语音识别。")
-            return
-        }
-
-        commitComposition()
-        voiceText = ""
-        speech.start(locale: mode == .english ? "en-US" : "zh-CN")
+        showMessage("iOS 不允许键盘扩展使用麦克风。请打开「简键」App，用「语音听写」转成文字，复制后回键盘点剪贴板粘贴。")
     }
 
     // MARK: - Alerts

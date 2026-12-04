@@ -45,14 +45,13 @@ targets:
     platform: iOS
     sources:
       - path: Keyboard
-      - path: Shared
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.jianjian.app.keyboard
         PRODUCT_NAME: SimpleKeyKeyboard
         PRODUCT_MODULE_NAME: SimpleKeyKeyboard
         SKIP_INSTALL: YES
-        APPLICATION_EXTENSION_API_ONLY: NO
+        APPLICATION_EXTENSION_API_ONLY: YES
     info:
       path: Keyboard/Info.plist
       properties:
