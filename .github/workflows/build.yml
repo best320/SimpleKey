@@ -19,6 +19,24 @@ jobs:
       - name: Generate Xcode project
         run: xcodegen generate
 
+      - name: Check engine
+        continue-on-error: true
+        run: |
+          cat > /tmp/main.swift <<'SWIFT'
+          import Foundation
+          let url = URL(fileURLWithPath: "Keyboard/Resources/lexicon.txt")
+          Lexicon.shared.load(from: url)
+          print("loaded=\(Lexicon.shared.isLoaded) words=\(Lexicon.shared.wordCount) syllables=\(Lexicon.shared.syllables.count)")
+          let composer = PinyinComposer()
+          let c26 = composer.candidates(letters: "nihao").prefix(5).map { $0.text }.joined(separator: "/")
+          print("26 nihao: \(c26)")
+          let keys = "nihao".map { ch in TwoKeyLayout.keys.firstIndex { $0.contains(ch) } ?? 0 }
+          let c14 = composer.candidates(keyIndices: keys).prefix(5).map { $0.text }.joined(separator: "/")
+          print("14 nihao: \(c14)")
+          SWIFT
+          swiftc Keyboard/Engine/Lexicon.swift Keyboard/Engine/TwoKeyLayout.swift Keyboard/Engine/PinyinComposer.swift /tmp/main.swift -o /tmp/enginecheck
+          /tmp/enginecheck | while IFS= read -r line; do echo "::notice::$line"; done
+
       - name: Build (unsigned)
         run: |
           set +e
@@ -38,6 +56,21 @@ jobs:
               echo "::error::$line"
             done
             exit "$status"
+          fi
+
+      - name: Verify resources
+        if: always()
+        run: |
+          APP=build/Build/Products/Release-iphoneos/SimpleKey.app
+          if [ -d "$APP" ]; then
+            echo "::notice::PlugIns: $(ls "$APP/PlugIns" 2>/dev/null | tr '\n' ' ')"
+            if [ -f "$APP/PlugIns/SimpleKeyKeyboard.appex/lexicon.txt" ]; then
+              echo "::notice::lexicon OK $(wc -c < "$APP/PlugIns/SimpleKeyKeyboard.appex/lexicon.txt") bytes"
+            else
+              echo "::error::lexicon.txt MISSING from keyboard extension"
+            fi
+          else
+            echo "::error::app bundle not found"
           fi
 
       - name: Package unsigned IPA
