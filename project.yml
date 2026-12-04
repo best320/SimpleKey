@@ -26,14 +26,17 @@ targets:
     info:
       path: App/Info.plist
       properties:
-        CFBundleDisplayName: 绠€閿?        CFBundleShortVersionString: "1.0"
+        CFBundleDisplayName: "\u7b80\u952e"
+        CFBundleShortVersionString: "1.0"
         CFBundleVersion: "1"
         LSRequiresIPhoneOS: true
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
         UIUserInterfaceStyle: Automatic
-        NSMicrophoneUsageDescription: 鐢ㄤ簬璇煶杈撳叆锛屾妸浣犺鐨勮瘽杞垚鏂囧瓧銆?        NSSpeechRecognitionUsageDescription: 鐢ㄤ簬鎶婅闊宠浆鎴愭枃瀛椼€?    dependencies:
+        NSMicrophoneUsageDescription: "\u7528\u4e8e\u8bed\u97f3\u8f93\u5165\uff0c\u628a\u4f60\u8bf4\u7684\u8bdd\u8f6c\u6210\u6587\u5b57\u3002"
+        NSSpeechRecognitionUsageDescription: "\u7528\u4e8e\u628a\u8bed\u97f3\u8f6c\u6210\u6587\u5b57\u3002"
+    dependencies:
       - target: SimpleKeyKeyboard
         embed: true
 
@@ -49,13 +52,16 @@ targets:
         PRODUCT_NAME: SimpleKeyKeyboard
         PRODUCT_MODULE_NAME: SimpleKeyKeyboard
         SKIP_INSTALL: YES
-        APPLICATION_EXTENSION_API_ONLY: YES
+        APPLICATION_EXTENSION_API_ONLY: NO
     info:
       path: Keyboard/Info.plist
       properties:
-        CFBundleDisplayName: 绠€閿?        CFBundleShortVersionString: "1.0"
+        CFBundleDisplayName: "\u7b80\u952e"
+        CFBundleShortVersionString: "1.0"
         CFBundleVersion: "1"
-        NSMicrophoneUsageDescription: 鐢ㄤ簬璇煶杈撳叆锛屾妸浣犺鐨勮瘽杞垚鏂囧瓧銆?        NSSpeechRecognitionUsageDescription: 鐢ㄤ簬鎶婅闊宠浆鎴愭枃瀛椼€?        NSExtension:
+        NSMicrophoneUsageDescription: "\u7528\u4e8e\u8bed\u97f3\u8f93\u5165\uff0c\u628a\u4f60\u8bf4\u7684\u8bdd\u8f6c\u6210\u6587\u5b57\u3002"
+        NSSpeechRecognitionUsageDescription: "\u7528\u4e8e\u628a\u8bed\u97f3\u8f6c\u6210\u6587\u5b57\u3002"
+        NSExtension:
           NSExtensionPointIdentifier: com.apple.keyboard-service
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).KeyboardViewController
           NSExtensionAttributes:
