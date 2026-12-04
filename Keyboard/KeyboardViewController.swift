@@ -16,6 +16,7 @@ final class KeyboardViewController: UIInputViewController {
     private var composingLetters: [Character] = []
     private var candidates: [Candidate] = []
     private var generation = 0
+    private var candidatesGeneration = -1
     private var clipboardPanel: ClipboardPanel?
 
     private var isComposing: Bool {
@@ -25,6 +26,14 @@ final class KeyboardViewController: UIInputViewController {
     private var composingText: String {
         if mode == .chinese26, !composingLetters.isEmpty {
             return String(composingLetters)
+        }
+        if mode == .chinese14, !composingKeys.isEmpty {
+            if candidatesGeneration == generation,
+               let pinyin = candidates.first?.pinyin,
+               !pinyin.isEmpty {
+                return pinyin
+            }
+            return composingKeys.map { TwoKeyLayout.keyLabel(at: $0) }.joined(separator: " ")
         }
         return ""
     }
@@ -271,6 +280,7 @@ final class KeyboardViewController: UIInputViewController {
     private func refreshCandidates() {
         guard isComposing else {
             candidates = []
+            candidatesGeneration = -1
             render()
             return
         }
@@ -294,6 +304,7 @@ final class KeyboardViewController: UIInputViewController {
             DispatchQueue.main.async {
                 guard let self = self, token == self.generation else { return }
                 self.candidates = result
+                self.candidatesGeneration = token
                 self.render()
             }
         }
@@ -352,6 +363,7 @@ final class KeyboardViewController: UIInputViewController {
 
     private func clearComposition() {
         generation += 1
+        candidatesGeneration = -1
         composingKeys.removeAll()
         composingLetters.removeAll()
         candidates = []

@@ -61,15 +61,15 @@ enum LayoutBuilder {
                      shift: Bool) -> [[KeyModel]] {
         switch mode {
         case .chinese14:
-            return twoKeyRows() + [bottomRow()]
+            return twoKeyRows() + [bottomRow(returnLabel: returnLabel)]
         case .chinese26:
             return qwertyRows(returnLabel: returnLabel, shift: shift, english: false)
         case .english:
             return qwertyRows(returnLabel: returnLabel, shift: shift, english: true)
         case .numbers:
-            return numberRows()
+            return numberRows(returnLabel: returnLabel)
         case .symbols:
-            return symbolRows(page: symbolPage)
+            return symbolRows(page: symbolPage, returnLabel: returnLabel)
         }
     }
 
@@ -130,23 +130,24 @@ enum LayoutBuilder {
 
     // MARK: - Numbers
 
-    private static func numberRows() -> [[KeyModel]] {
+    private static func numberRows(returnLabel: String) -> [[KeyModel]] {
         let rows = [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"], [".", "0", "-"]]
         var result: [[KeyModel]] = rows.map { row in
             row.map { KeyModel($0, action: .insert($0), weight: 1) }
         }
         result.append([
-            KeyModel("ABC", action: .letters, weight: 1.3, style: .function, small: true),
-            KeyModel("符号", action: .mode(.symbols), weight: 1.3, style: .function, small: true),
-            KeyModel("空格", action: .space, weight: 2.4, style: .function, small: true),
-            KeyModel("", image: "delete.left", action: .delete, weight: 1.3, style: .function),
+            KeyModel("ABC", action: .letters, weight: 1.2, style: .function, small: true),
+            KeyModel("符号", action: .mode(.symbols), weight: 1.2, style: .function, small: true),
+            KeyModel("空格", action: .space, weight: 2.2, style: .function, small: true),
+            KeyModel("", image: "delete.left", action: .delete, weight: 1.2, style: .function),
+            KeyModel(returnLabel, action: .ret, weight: 1.7, style: .accent, small: true),
         ])
         return result
     }
 
     // MARK: - Symbols
 
-    private static func symbolRows(page: Int) -> [[KeyModel]] {
+    private static func symbolRows(page: Int, returnLabel: String) -> [[KeyModel]] {
         let pages: [[[String]]] = [
             [
                 ["，", "。", "？", "！", "、"],
@@ -177,23 +178,25 @@ enum LayoutBuilder {
         }
 
         result.append([
-            KeyModel("123", action: .mode(.numbers), weight: 1.2, style: .function, small: true),
-            KeyModel("ABC", action: .letters, weight: 1.2, style: .function, small: true),
-            KeyModel("空格", action: .space, weight: 2.6, style: .function, small: true),
-            KeyModel("", image: "delete.left", action: .delete, weight: 1.2, style: .function),
+            KeyModel("123", action: .mode(.numbers), weight: 1.1, style: .function, small: true),
+            KeyModel("ABC", action: .letters, weight: 1.1, style: .function, small: true),
+            KeyModel("空格", action: .space, weight: 2.2, style: .function, small: true),
+            KeyModel("", image: "delete.left", action: .delete, weight: 1.1, style: .function),
+            KeyModel(returnLabel, action: .ret, weight: 1.7, style: .accent, small: true),
         ])
         return result
     }
 
     // MARK: - Shared bottom row (14 key)
 
-    private static func bottomRow() -> [KeyModel] {
+    private static func bottomRow(returnLabel: String) -> [KeyModel] {
         var row: [KeyModel] = []
-        row.append(KeyModel("123", action: .mode(.numbers), weight: 1.2, style: .function, small: true))
-        row.append(KeyModel("符号", action: .mode(.symbols), weight: 1.2, style: .function, small: true))
-        row.append(KeyModel("空格", action: .space, weight: 3.2, style: .function, small: true))
+        row.append(KeyModel("123", action: .mode(.numbers), weight: 1.1, style: .function, small: true))
+        row.append(KeyModel("符号", action: .mode(.symbols), weight: 1.1, style: .function, small: true))
+        row.append(KeyModel("空格", action: .space, weight: 2.8, style: .function, small: true))
         row.append(KeyModel("。", action: .insert("。"), weight: 0.9, style: .function))
-        row.append(KeyModel("", image: "delete.left", action: .delete, weight: 1.3, style: .function))
+        row.append(KeyModel("", image: "delete.left", action: .delete, weight: 1.2, style: .function))
+        row.append(KeyModel(returnLabel, action: .ret, weight: 1.7, style: .accent, small: true))
         return row
     }
 }

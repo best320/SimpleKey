@@ -134,7 +134,7 @@ final class CandidateBar: UIView {
         }
 
         var cursor: CGFloat = 44
-        let maxLabelWidth: CGFloat = listening ? 150 : 62
+        let maxLabelWidth: CGFloat = listening ? 150 : 96
 
         if !composingLabel.isHidden {
             let wanted = composingLabel.intrinsicContentSize.width + 4

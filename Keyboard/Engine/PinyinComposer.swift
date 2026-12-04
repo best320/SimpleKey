@@ -3,6 +3,7 @@ import Foundation
 struct Candidate {
     let text: String
     let score: Double
+    let pinyin: String
 }
 
 /// Turns pinyin letters (26-key) or key taps (14-key) into Chinese candidates.
@@ -37,7 +38,7 @@ final class PinyinComposer {
         guard !chars.isEmpty, lexicon.isLoaded else { return [] }
         var segments = segmentLetters(chars)
         segments.sort { weight($0) > weight($1) }
-        var best: [String: Double] = [:]
+        var best: [String: (score: Double, pinyin: String)] = [:]
         for segment in segments.prefix(120) {
             merge(compose(segment.syllables, partial: segment.partial), into: &best)
         }
@@ -48,7 +49,7 @@ final class PinyinComposer {
         guard !keyIndices.isEmpty, lexicon.isLoaded else { return [] }
         var segments = segmentKeys(keyIndices)
         segments.sort { weight($0) > weight($1) }
-        var best: [String: Double] = [:]
+        var best: [String: (score: Double, pinyin: String)] = [:]
         for segment in segments.prefix(400) {
             merge(compose(segment.syllables, partial: segment.partial), into: &best)
         }
@@ -130,14 +131,14 @@ final class PinyinComposer {
 
     // MARK: - Composition
 
-    private func compose(_ syllables: [String], partial: Bool) -> [String: Double] {
+    private func compose(_ syllables: [String], partial: Bool) -> [String: (score: Double, pinyin: String)] {
         let count = syllables.count
         guard count > 0 else { return [:] }
         let letters = syllables.reduce(0) { $0 + $1.count }
         let maxChars = max(2, Int((Double(letters) / 2.0).rounded()))
 
-        var beams = [[(text: String, score: Double)]](repeating: [], count: count + 1)
-        beams[0] = [(text: "", score: 0)]
+        var beams = [[(text: String, score: Double, pinyin: String)]](repeating: [], count: count + 1)
+        beams[0] = [(text: "", score: 0, pinyin: "")]
 
         for i in 0..<count {
             if beams[i].count > 12 {
@@ -163,23 +164,23 @@ final class PinyinComposer {
                 if rows.isEmpty { continue }
                 let top = rows.count > 12 ? Array(rows.prefix(12)) : rows
 
-                for (text, base) in beams[i] {
+                for (text, base, typed) in beams[i] {
                     for entry in top {
                         var score = base + log10(Double(entry.freq) + 1) + 0.8 * Double(entry.word.count)
                         if i > 0 { score -= 9.0 }
                         if Self.boostedWords.contains(entry.word) { score += 1.2 }
-                        beams[j + 1].append((text: text + entry.word, score: score))
+                        beams[j + 1].append((text: text + entry.word, score: score, pinyin: typed + span))
                     }
                 }
             }
         }
 
-        var result: [String: Double] = [:]
-        for (text, score) in beams[count] {
+        var result: [String: (score: Double, pinyin: String)] = [:]
+        for (text, score, pinyin) in beams[count] {
             if text.isEmpty { continue }
             if partial && text.count > maxChars { continue }
-            if let old = result[text], old >= score { continue }
-            result[text] = score
+            if let old = result[text], old.score >= score { continue }
+            result[text] = (score: score, pinyin: pinyin)
         }
         return result
     }
@@ -194,15 +195,17 @@ final class PinyinComposer {
 
     // MARK: - Helpers
 
-    private func merge(_ source: [String: Double], into target: inout [String: Double]) {
-        for (text, score) in source {
-            if let old = target[text], old >= score { continue }
-            target[text] = score
+    private func merge(_ source: [String: (score: Double, pinyin: String)],
+                       into target: inout [String: (score: Double, pinyin: String)]) {
+        for (text, value) in source {
+            if let old = target[text], old.score >= value.score { continue }
+            target[text] = value
         }
     }
 
-    private func ranked(_ best: [String: Double], limit: Int = 30) -> [Candidate] {
-        var items = best.map { Candidate(text: $0.key, score: $0.value) }
+    private func ranked(_ best: [String: (score: Double, pinyin: String)],
+                        limit: Int = 30) -> [Candidate] {
+        var items = best.map { Candidate(text: $0.key, score: $0.value.score, pinyin: $0.value.pinyin) }
         items.sort { $0.score > $1.score }
         if items.count > limit {
             items.removeLast(items.count - limit)
