@@ -55,7 +55,7 @@ final class KeyButton: UIButton {
             setTitle(model.title, for: .normal)
             if model.title.contains(" ") {
                 titleLabel?.font = Theme.dualFont
-            } else if model.small {
+            } else if model.isSmall {
                 titleLabel?.font = Theme.functionFont
             } else {
                 titleLabel?.font = Theme.keyFont
