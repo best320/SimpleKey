@@ -1,0 +1,85 @@
+name: SimpleKey
+options:
+  bundleIdPrefix: com.jianjian
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+    TARGETED_DEVICE_FAMILY: "1,2"
+targets:
+  SimpleKey:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jianjian.app
+        PRODUCT_NAME: SimpleKey
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: 简键
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIUserInterfaceStyle: Automatic
+        NSMicrophoneUsageDescription: 用于语音输入，把你说的话转成文字。
+        NSSpeechRecognitionUsageDescription: 用于把语音转成文字。
+    dependencies:
+      - target: SimpleKeyKeyboard
+        embed: true
+
+  SimpleKeyKeyboard:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Keyboard
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jianjian.app.keyboard
+        PRODUCT_NAME: SimpleKeyKeyboard
+        PRODUCT_MODULE_NAME: SimpleKeyKeyboard
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: NO
+    info:
+      path: Keyboard/Info.plist
+      properties:
+        CFBundleDisplayName: 简键
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        NSMicrophoneUsageDescription: 用于语音输入，把你说的话转成文字。
+        NSSpeechRecognitionUsageDescription: 用于把语音转成文字。
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.keyboard-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).KeyboardViewController
+          NSExtensionAttributes:
+            IsASCIICapable: true
+            PrefersRightToLeft: false
+            PrimaryLanguage: zh-Hans
+            RequestsOpenAccess: true
+
+schemes:
+  SimpleKey:
+    build:
+      targets:
+        SimpleKey: all
+    run:
+      config: Debug
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release
