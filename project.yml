@@ -26,17 +26,14 @@ targets:
     info:
       path: App/Info.plist
       properties:
-        CFBundleDisplayName: 简键
-        CFBundleShortVersionString: "1.0"
+        CFBundleDisplayName: 绠€閿?        CFBundleShortVersionString: "1.0"
         CFBundleVersion: "1"
         LSRequiresIPhoneOS: true
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
         UIUserInterfaceStyle: Automatic
-        NSMicrophoneUsageDescription: 用于语音输入，把你说的话转成文字。
-        NSSpeechRecognitionUsageDescription: 用于把语音转成文字。
-    dependencies:
+        NSMicrophoneUsageDescription: 鐢ㄤ簬璇煶杈撳叆锛屾妸浣犺鐨勮瘽杞垚鏂囧瓧銆?        NSSpeechRecognitionUsageDescription: 鐢ㄤ簬鎶婅闊宠浆鎴愭枃瀛椼€?    dependencies:
       - target: SimpleKeyKeyboard
         embed: true
 
@@ -52,16 +49,13 @@ targets:
         PRODUCT_NAME: SimpleKeyKeyboard
         PRODUCT_MODULE_NAME: SimpleKeyKeyboard
         SKIP_INSTALL: YES
-        APPLICATION_EXTENSION_API_ONLY: NO
+        APPLICATION_EXTENSION_API_ONLY: YES
     info:
       path: Keyboard/Info.plist
       properties:
-        CFBundleDisplayName: 简键
-        CFBundleShortVersionString: "1.0"
+        CFBundleDisplayName: 绠€閿?        CFBundleShortVersionString: "1.0"
         CFBundleVersion: "1"
-        NSMicrophoneUsageDescription: 用于语音输入，把你说的话转成文字。
-        NSSpeechRecognitionUsageDescription: 用于把语音转成文字。
-        NSExtension:
+        NSMicrophoneUsageDescription: 鐢ㄤ簬璇煶杈撳叆锛屾妸浣犺鐨勮瘽杞垚鏂囧瓧銆?        NSSpeechRecognitionUsageDescription: 鐢ㄤ簬鎶婅闊宠浆鎴愭枃瀛椼€?        NSExtension:
           NSExtensionPointIdentifier: com.apple.keyboard-service
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).KeyboardViewController
           NSExtensionAttributes:
